@@ -32,6 +32,10 @@ export const recipeSchema = z.object({
     isRecipe: z
         .boolean()
         .describe('True if the input text contains a valid food or drink recipe, false otherwise'),
+    author: z
+        .string()
+        .nullable()
+        .describe('Recipe author, blogger, or creator name if mentioned, otherwise null'),
     language: z
         .string()
         .describe('ISO 639-1 two-letter language code of the original recipe text (e.g., "he" for Hebrew, "en" for English)'),
