@@ -1,23 +1,22 @@
 import { z } from 'zod';
-
-export const RECIPE_CATEGORIES = [
-    'breakfast',
-    'main_dish',
-    'baking_and_desserts',
-    'soups',
-    'salads',
-    'asian',
-    'other',
-] as const;
+import {
+    RECIPE_CATEGORIES,
+    type Ingredient,
+    type ParsedRecipe,
+} from './recipe.types.js';
 
 export const ingredientSchema = z.object({
     name: z
         .string()
         .describe('Clean ingredient name in the original language of the recipe'),
-    amount: z
+    amountMin: z
         .number()
         .nullable()
-        .describe('Numeric quantity, or null if not specified (e.g., "to taste")'),
+        .describe('Exact numeric quantity, or the lower bound of a range (e.g. for "3-4", put 3). Never average a range. Null if not specified.'),
+    amountMax: z
+        .number()
+        .nullable()
+        .describe('Upper bound of a range ONLY if a range is explicitly written (e.g. for "3-4", put 4). Must be null for single exact quantities.'),
     unit: z
         .string()
         .nullable()
@@ -26,7 +25,7 @@ export const ingredientSchema = z.object({
         .string()
         .optional()
         .describe('Preparation notes in the recipe language (e.g., finely chopped, room temperature)'),
-});
+}) satisfies z.ZodType<Ingredient>;
 
 export const recipeSchema = z.object({
     isRecipe: z
@@ -54,7 +53,4 @@ export const recipeSchema = z.object({
     steps: z
         .array(z.string())
         .describe('Ordered step-by-step preparation instructions in the original language'),
-});
-
-export type Ingredient = z.infer<typeof ingredientSchema>;
-export type ParsedRecipe = z.infer<typeof recipeSchema>;
+}) satisfies z.ZodType<ParsedRecipe>;
