@@ -1,14 +1,23 @@
 import 'dotenv/config';
-import express, {
-    type NextFunction,
-    type Request,
-    type Response,
-} from 'express';
+import express, { type Request, type Response } from 'express';
 import { connectDB } from './db/connection.js';
+import { errorHandler } from './middleware/error-handler.middleware.js';
 import { recipeRouter } from './routes/recipe.routes.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', CORS_ORIGIN);
+    res.header('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') {
+        res.sendStatus(204);
+        return;
+    }
+    next();
+});
 
 app.use(express.json());
 
@@ -21,10 +30,7 @@ app.get('/health', (_req: Request, res: Response) => {
 
 app.use('/api/recipes', recipeRouter);
 
-app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    console.error(err);
-    res.status(500).json({ error: 'Internal server error' });
-});
+app.use(errorHandler);
 
 const startServer = async () => {
     await connectDB();
