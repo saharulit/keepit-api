@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:3000
+
+### 1. Health check
+GET {{baseUrl}}/health
+
+### 2. Create recipe from text (auto-saves recipeId for requests 7-9)
+POST {{baseUrl}}/api/recipes/from-text
+Content-Type: application/json
+
+{
+  "text": "עוגת שוקולד של השכנה רינה: 2 כוסות קמח, 3-4 ביצים, כוס סוכר, חצי כוס קקאו, כוס חלב. מערבבים הכל יחד ואופים 35 דקות על 180 מעלות.",
+  "platform": "manual"
+}
+
+> {%
+  if (response.status === 201 && response.body._id) {
+    client.global.set("recipeId", response.body._id);
+  }
+%}
+
+### 3. Create recipe from text with explicit author & personal notes
+POST {{baseUrl}}/api/recipes/from-text
+Content-Type: application/json
+
+{
+  "text": "שקשוקה מהירה: 4 ביצים, קופסת עגבניות מרוסקות, בצל, 2 שיני שום, כמון ופפריקה. מטגנים בצל ושום, מוסיפים עגבניות ותבלינים ל-10 דקות ואז את הביצים עד שמתייצבות.",
+  "platform": "manual",
+  "author": "אמא",
+  "personalNotes": "להוסיף פלפל חריף"
+}
+
+### 4. Non-recipe text (expected: 422)
+POST {{baseUrl}}/api/recipes/from-text
+Content-Type: application/json
+
+{
+  "text": "שלום, מה נשמע? נפגשים היום בערב?"
+}
+
+### 5. Invalid body (expected: 400)
+POST {{baseUrl}}/api/recipes/from-text
+Content-Type: application/json
+
+{
+  "text": ""
+}
+
+### 6. Get all recipes
+GET {{baseUrl}}/api/recipes
+
+### 7. Search & filter recipes
+GET {{baseUrl}}/api/recipes?q=שוקולד&category=baking_and_desserts
+
+### 8. Get recipe by ID (uses recipeId from request #2)
+GET {{baseUrl}}/api/recipes/{{recipeId}}
+
+### 9. Update recipe (favorite, notes, category)
+PATCH {{baseUrl}}/api/recipes/{{recipeId}}
+Content-Type: application/json
+
+{
+  "isFavorite": true,
+  "personalNotes": "יצא מעולה! להוריד 5 דקות אפייה"
+}
+
+### 10. Delete recipe
+DELETE {{baseUrl}}/api/recipes/{{recipeId}}
