@@ -34,7 +34,9 @@ export const recipeSchema = z.object({
     author: z
         .string()
         .nullable()
-        .describe('Recipe author, blogger, or creator name if mentioned, otherwise null'),
+        .describe(
+            'Recipe author, creator, or personal source if mentioned (e.g., blogger name, "Mom", "Grandma", "neighbor Rina"), otherwise null'
+        ),
     language: z
         .string()
         .describe('ISO 639-1 two-letter language code of the original recipe text (e.g., "he" for Hebrew, "en" for English)'),
@@ -46,7 +48,9 @@ export const recipeSchema = z.object({
         .describe('The single best-fitting primary category for the recipe'),
     tags: z
         .array(z.string())
-        .describe('Relevant descriptive tags in the recipe language (e.g., dairy, high-protein, quick)'),
+        .describe(
+            '3 to 8 concise search keywords in the recipe language that users might search for even if not written in the text (e.g., dairy/meat/parve, vegan/vegetarian/gluten-free, quick/healthy/high-protein, cooking method like oven/air-fryer/one-pot, or occasion like shabbat/kids). Avoid duplicating the title or individual ingredient names.'
+        ),
     ingredients: z
         .array(ingredientSchema)
         .describe('Structured list of ingredients'),
