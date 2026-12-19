@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { RecipeService } from '../services/recipe.service.js';
 import {
-    fromTextBodySchema,
+    createRecipeBodySchema,
     listRecipesQuerySchema,
     updateRecipeBodySchema,
 } from '../validators/recipe.validators.js';
@@ -23,15 +23,9 @@ export class RecipeController {
         res.status(200).json(recipe);
     };
 
-    createFromText = async (req: Request, res: Response): Promise<void> => {
-        const { text, platform, author, personalNotes } =
-            fromTextBodySchema.parse(req.body);
-
-        const recipe = await this.recipeService.createFromSource(
-            { type: 'text', text, platform },
-            { author, personalNotes }
-        );
-
+    create = async (req: Request, res: Response): Promise<void> => {
+        const data = createRecipeBodySchema.parse(req.body);
+        const recipe = await this.recipeService.create(data);
         res.status(201).json(recipe);
     };
 

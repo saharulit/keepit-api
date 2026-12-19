@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import { connectDB } from './db/connection.js';
 import { errorHandler } from './middleware/error-handler.middleware.js';
+import { extractRouter } from './routes/extract.routes.js';
 import { recipeRouter } from './routes/recipe.routes.js';
 
 const app = express();
@@ -28,6 +29,7 @@ app.get('/health', (_req: Request, res: Response) => {
     });
 });
 
+app.use('/api/extract', extractRouter);
 app.use('/api/recipes', recipeRouter);
 
 app.use(errorHandler);
