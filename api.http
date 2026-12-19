@@ -3,13 +3,45 @@
 ### 1. Health check
 GET {{baseUrl}}/health
 
-### 2. Create recipe from text (auto-saves recipeId for requests 7-9)
-POST {{baseUrl}}/api/recipes/from-text
+### 2. Step 1 — Extract recipe draft from text (does NOT save to DB)
+POST {{baseUrl}}/api/extract/from-text
 Content-Type: application/json
 
 {
   "text": "עוגת שוקולד של השכנה רינה: 2 כוסות קמח, 3-4 ביצים, כוס סוכר, חצי כוס קקאו, כוס חלב. מערבבים הכל יחד ואופים 35 דקות על 180 מעלות.",
   "platform": "manual"
+}
+
+### 3. Extract non-recipe text (expected: 422)
+POST {{baseUrl}}/api/extract/from-text
+Content-Type: application/json
+
+{
+  "text": "שלום, מה נשמע? נפגשים היום בערב?"
+}
+
+### 4. Step 2 — Save confirmed/edited recipe to DB (auto-saves recipeId)
+POST {{baseUrl}}/api/recipes
+Content-Type: application/json
+
+{
+  "title": "עוגת שוקולד של השכנה רינה",
+  "author": "השכנה רינה",
+  "language": "he",
+  "category": "baking_and_desserts",
+  "tags": ["חלבי", "עוגה", "שוקולד"],
+  "ingredients": [
+    { "name": "קמח", "amountMin": 2, "amountMax": null, "unit": "כוסות" },
+    { "name": "ביצים", "amountMin": 3, "amountMax": 4, "unit": null },
+    { "name": "סוכר", "amountMin": 1, "amountMax": null, "unit": "כוס" },
+    { "name": "קקאו", "amountMin": 0.5, "amountMax": null, "unit": "כוס" },
+    { "name": "חלב", "amountMin": 1, "amountMax": null, "unit": "כוס" }
+  ],
+  "steps": [
+    "מערבבים את כל המצרכים יחד בקערה.",
+    "אופים 35 דקות בתנור שחומם ל-180 מעלות."
+  ],
+  "personalNotes": "להוריד 5 דקות אפייה"
 }
 
 > {%
@@ -18,50 +50,23 @@ Content-Type: application/json
   }
 %}
 
-### 3. Create recipe from text with explicit author & personal notes
-POST {{baseUrl}}/api/recipes/from-text
-Content-Type: application/json
-
-{
-  "text": "שקשוקה מהירה: 4 ביצים, קופסת עגבניות מרוסקות, בצל, 2 שיני שום, כמון ופפריקה. מטגנים בצל ושום, מוסיפים עגבניות ותבלינים ל-10 דקות ואז את הביצים עד שמתייצבות.",
-  "platform": "manual",
-  "author": "אמא",
-  "personalNotes": "להוסיף פלפל חריף"
-}
-
-### 4. Non-recipe text (expected: 422)
-POST {{baseUrl}}/api/recipes/from-text
-Content-Type: application/json
-
-{
-  "text": "שלום, מה נשמע? נפגשים היום בערב?"
-}
-
-### 5. Invalid body (expected: 400)
-POST {{baseUrl}}/api/recipes/from-text
-Content-Type: application/json
-
-{
-  "text": ""
-}
-
-### 6. Get all recipes
+### 5. Get all recipes
 GET {{baseUrl}}/api/recipes
 
-### 7. Search & filter recipes
+### 6. Search & filter recipes
 GET {{baseUrl}}/api/recipes?q=שוקולד&category=baking_and_desserts
 
-### 8. Get recipe by ID (uses recipeId from request #2)
+### 7. Get recipe by ID (uses recipeId from request #4)
 GET {{baseUrl}}/api/recipes/{{recipeId}}
 
-### 9. Update recipe (favorite, notes, category)
+### 8. Update recipe (favorite, notes, category)
 PATCH {{baseUrl}}/api/recipes/{{recipeId}}
 Content-Type: application/json
 
 {
   "isFavorite": true,
-  "personalNotes": "יצא מעולה! להוריד 5 דקות אפייה"
+  "personalNotes": "יצא מעולה!"
 }
 
-### 10. Delete recipe
+### 9. Delete recipe
 DELETE {{baseUrl}}/api/recipes/{{recipeId}}
