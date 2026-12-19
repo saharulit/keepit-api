@@ -61,3 +61,8 @@ export interface ParsedRecipe
     > {
     isRecipe: boolean;
 }
+
+export type RecipeDraft = Omit<
+    Recipe,
+    'isFavorite' | 'personalNotes' | 'createdAt' | 'updatedAt'
+>;
